@@ -1,0 +1,39 @@
+[package]
+name = "portquarry-mobile"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[features]
+android-jit = ["portquarry-runtime/android-jit"]
+ios-jit = ["portquarry-runtime/ios-jit"]
+bitmap-accel = ["portquarry-runtime/bitmap-accel"]
+profile = ["portquarry-runtime/profile"]
+
+[dependencies]
+aes = "0.8.4"
+cbc = "0.1.2"
+flate2 = "1.1.10"
+hmac = "0.12.1"
+libc = "0.2"
+lzma-rust2 = { version = "0.25.0", default-features = false, features = ["std", "xz"] }
+plist = "1"
+portquarry-runtime = { path = "../runtime" }
+ruzstd = "0.9.1"
+sha1 = "0.10.6"
+tar = { version = "0.4.46", default-features = false }
+tempfile = "3.27.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[dev-dependencies]
+png = "0.18.1"

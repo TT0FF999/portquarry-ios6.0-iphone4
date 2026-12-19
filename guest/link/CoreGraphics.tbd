@@ -1,0 +1,12 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ armv7-ios ]
+install-name: '/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics'
+exports:
+  - targets: [ armv7-ios ]
+    symbols: [ _CGColorSpaceCreateDeviceRGB, _CGBitmapContextCreate,
+               _CGContextSetRGBFillColor, _CGContextFillRect,
+               _CGContextFillEllipseInRect, _CGContextSetRGBStrokeColor,
+               _CGContextSetLineWidth, _CGContextMoveToPoint,
+               _CGContextAddCurveToPoint, _CGContextStrokePath ]
+...

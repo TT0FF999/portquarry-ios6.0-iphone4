@@ -1,0 +1,8 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ armv7-ios ]
+install-name: '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets: [ armv7-ios ]
+    symbols: [ dyld_stub_binder, _arc4random, _arc4random_uniform, _calloc, _free, _memset, _sinf, _cosf, _floorf, _ceilf, _fmodf, _fmaxf, _fminf, _getenv, _strlen, ___stack_chk_fail, ___stack_chk_guard ]
+...

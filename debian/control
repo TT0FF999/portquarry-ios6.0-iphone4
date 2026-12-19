@@ -1,0 +1,10 @@
+Package: com.atomsprout.portquarry
+Name: PortQuarry for iPhone 4 (iOS 6)
+Version: 0.6.0-1
+Architecture: iphoneos-arm
+Maintainer: Atomsprout & PortQuarry Team <support@portquarry.local>
+Depends: firmware (>= 6.0), firmware (<< 7.0), python3, mobilesubstrate | ellekit
+Section: Applications
+Priority: optional
+Description: Native PortQuarry utility suite adapted for iPhone 4 on iOS 6.0.
+ Optimized for Apple A4 processor (armv7) with native JIT support and Setup Assistant integration.

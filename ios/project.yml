@@ -1,0 +1,62 @@
+name: PortQuarry
+options:
+  bundleIdPrefix: dev.portquarry
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.7.1"
+    CURRENT_PROJECT_VERSION: "84"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    # The mobile runtime is built for arm64.
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: "YES"
+targets:
+  PortQuarry:
+    type: application
+    platform: iOS
+    sources:
+      - path: PortQuarry
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.portquarry.ios
+        PRODUCT_NAME: PortQuarry
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_OBJC_BRIDGING_HEADER: PortQuarry/Bridge.h
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: PortQuarry
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Keys that Xcode does not generate; they make Documents visible in Files and Finder.
+        INFOPLIST_FILE: PortQuarry/Info.plist
+        INFOPLIST_KEY_UIStatusBarHidden: "YES"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        "PQ_RUST_TARGET[sdk=iphonesimulator*]": aarch64-apple-ios-sim
+        "PQ_RUST_TARGET[sdk=iphoneos*]": aarch64-apple-ios
+        "PQ_RUST_FEATURES[sdk=iphoneos*]": "--features ios-jit,bitmap-accel"
+        "PQ_RUST_FEATURES[sdk=iphonesimulator*]": "--features bitmap-accel"
+        # Cargo can reuse dependencies built with a different deployment target.
+        PQ_RUST_TARGET_DIR: "$(PROJECT_DIR)/../mobile/target/ios-$(IPHONEOS_DEPLOYMENT_TARGET)"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - '"$(PQ_RUST_TARGET_DIR)/$(PQ_RUST_TARGET)/release/libportquarry_mobile.a"'
+    preBuildScripts:
+      - name: Build the Rust guest runtime
+        script: |
+          set -e
+          export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+          env -u MACOSX_DEPLOYMENT_TARGET cargo build --locked --release --lib \
+            --manifest-path "$PROJECT_DIR/../mobile/Cargo.toml" --target "$PQ_RUST_TARGET" \
+            --target-dir "$PQ_RUST_TARGET_DIR" $PQ_RUST_FEATURES
+        basedOnDependencyAnalysis: false
+    postBuildScripts:
+      - name: Install the guest runtime
+        script: |
+          set -e
+          "$PROJECT_DIR/scripts/install-runtime.sh"
+        basedOnDependencyAnalysis: false

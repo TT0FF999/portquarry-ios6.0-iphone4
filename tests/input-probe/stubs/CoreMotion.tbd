@@ -1,0 +1,8 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ armv7-ios ]
+install-name: '/System/Library/Frameworks/CoreMotion.framework/CoreMotion'
+exports:
+  - targets: [ armv7-ios ]
+    objc-classes: [ CMMotionManager, CMAccelerometerData, CMGyroData, CMDeviceMotion, CMAttitude, CMMagnetometerData ]
+...

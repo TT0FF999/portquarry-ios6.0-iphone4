@@ -1,0 +1,9 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ armv7-ios ]
+install-name: '/System/Library/Frameworks/OpenGLES.framework/OpenGLES'
+exports:
+  - targets: [ armv7-ios ]
+    symbols: [ _glClearColor, _glClear, _glViewport, _glMatrixMode, _glLoadIdentity, _glOrthof, _glEnable, _glDisable, _glBlendFunc, _glEnableClientState, _glDisableClientState, _glVertexPointer, _glColorPointer, _glTexCoordPointer, _glDrawArrays, _glGenTextures, _glBindTexture, _glTexParameteri, _glTexImage2D, _glColor4f, _glGenFramebuffersOES, _glBindFramebufferOES, _glGenRenderbuffersOES, _glBindRenderbufferOES, _glFramebufferRenderbufferOES, _glGetRenderbufferParameterivOES, _glCheckFramebufferStatusOES ]
+    objc-classes: [ EAGLContext ]
+...

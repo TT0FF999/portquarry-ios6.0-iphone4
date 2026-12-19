@@ -1,0 +1,9 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ armv7-ios ]
+install-name: '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets: [ armv7-ios ]
+    symbols: [ _mach_task_self_, _vm_allocate, _vm_deallocate, _mach_make_memory_entry_64,
+               _vm_map, _vm_purgable_control, _mach_port_deallocate, _puts, dyld_stub_binder ]
+...

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="300" viewBox="0 0 1056 300" role="img" aria-labelledby="title description">
+  <title id="title">PortQuarry architecture</title>
+  <desc id="description">The iOS SwiftUI and Android Java apps share a Rust mobile session that receives touch events and returns screen frames. The ARMv7 CPU core includes an interpreter and a JIT. JIT is optional on iOS and on by default on Android. The Darwin runtime runs the original iOS 6 userland from read-only iPhone 4 firmware. Guest data is stored separately.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#192b46"/>
+      <stop offset="1" stop-color="#0e1829"/>
+    </linearGradient>
+    <linearGradient id="core" x2="1" y2="1">
+      <stop stop-color="#183748"/>
+      <stop offset="1" stop-color="#142638"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0h24" fill="none" stroke="#b8ccec" stroke-opacity=".07"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="m1 1 7 4-7 4" fill="none" stroke="#89b6d5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .heading { fill: #edf6ff; font-size: 28px; font-weight: 700; }
+      .name { fill: #edf6ff; font-size: 25px; font-weight: 700; }
+      .component { fill: #e1f6f5; font-size: 18px; font-weight: 600; }
+      .module { font-size: 16px; }
+      .detail { fill: #b6cbe0; font-size: 16px; }
+      .small { fill: #a9c4d6; font-size: 14px; }
+      .link { fill: none; stroke: #89b6d5; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .phone-icon { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1054" height="298" rx="22" fill="url(#background)" stroke="#344965"/>
+  <rect x="1" y="1" width="1054" height="298" rx="22" fill="url(#grid)"/>
+  <text x="28" y="49" class="heading">PortQuarry architecture</text>
+  <path d="M28 65H1028" fill="none" stroke="#6b86a9" stroke-opacity=".28"/>
+
+  <g aria-label="Host apps">
+    <rect x="28" y="82" width="210" height="80" rx="15" fill="#182d47" stroke="#4b72a0"/>
+    <rect x="44" y="103" width="38" height="38" rx="11" fill="#244568"/>
+    <g class="phone-icon" stroke="#a4ccff">
+      <rect x="56" y="111" width="14" height="22" rx="3"/>
+      <path d="M61 129h4"/>
+    </g>
+    <text x="96" y="117" class="name">iOS</text>
+    <text x="96" y="141" class="detail">SwiftUI · C FFI</text>
+
+    <rect x="28" y="188" width="210" height="80" rx="15" fill="#172e3a" stroke="#487668"/>
+    <rect x="44" y="209" width="38" height="38" rx="11" fill="#244941"/>
+    <g class="phone-icon" stroke="#a5e4b8">
+      <rect x="56" y="217" width="14" height="22" rx="3"/>
+      <path d="M61 235h4"/>
+    </g>
+    <text x="96" y="223" class="name">Android</text>
+    <text x="96" y="247" class="detail">Java · JNI</text>
+  </g>
+
+  <path class="link" d="M244 122h12a14 14 0 0 1 14 14v39" marker-start="url(#arrow)"/>
+  <path class="link" d="M244 228h12a14 14 0 0 0 14-14v-39h34" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <circle cx="270" cy="175" r="3" fill="#89b6d5"/>
+
+  <g aria-label="Shared Rust core">
+    <rect x="312" y="82" width="390" height="186" rx="17" fill="url(#core)" stroke="#5a9d9d"/>
+    <text x="334" y="118" class="name">Shared Rust core</text>
+    <rect x="334" y="132" width="346" height="40" rx="9" fill="#24505a"/>
+    <text x="347" y="158" class="component">Mobile session</text>
+    <text x="665" y="157" class="small" text-anchor="end">Touch in · frames out</text>
+
+    <rect x="334" y="184" width="177" height="62" rx="9" fill="#152739" stroke="#395b70"/>
+    <text x="346" y="209" class="component module">ARMv7 CPU core</text>
+    <text x="346" y="230" class="small">Interpreter · JIT</text>
+
+    <rect x="521" y="184" width="159" height="62" rx="9" fill="#152739" stroke="#395b70"/>
+    <text x="533" y="209" class="component module">Darwin runtime</text>
+    <text x="533" y="230" class="small">Mach and syscalls</text>
+  </g>
+
+  <path class="link" d="M710 135h64" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="link" d="M710 239h64" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+
+  <g aria-label="Guest and storage">
+    <rect x="782" y="82" width="246" height="106" rx="15" fill="#312d3a" stroke="#9f8065"/>
+    <text x="802" y="118" class="name">iOS 6 guest</text>
+    <text x="802" y="144" class="detail" style="fill:#eedbc3">SpringBoard · UIKit · apps</text>
+    <text x="802" y="167" class="small">Read-only iPhone 4 firmware</text>
+
+    <rect x="782" y="210" width="246" height="58" rx="12" fill="#1d2b40" stroke="#48617e"/>
+    <text x="802" y="234" class="component">Guest data</text>
+    <text x="802" y="253" class="small">Writable storage</text>
+  </g>
+</svg>

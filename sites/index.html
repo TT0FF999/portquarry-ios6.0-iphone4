@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortQuarry · Original iOS 6 on iPhone and Android</title>
+<meta name="description" content="Run the original iOS 6 and its games on iPhone, iPad, and Android. Download the iOS IPA or Android APK.">
+<link rel="canonical" href="https://atomsprout.com/portquarry/">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PortQuarry">
+<meta property="og:title" content="PortQuarry · Original iOS 6 on iPhone and Android">
+<meta property="og:description" content="Run the original iOS 6 and its games on iPhone, iPad, and Android. Free and open source.">
+<meta property="og:url" content="https://atomsprout.com/portquarry/">
+<meta property="og:image" content="https://atomsprout.com/portquarry/assets/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --linen: #44474f;
+    --stripe-a: #c5ccd4;
+    --stripe-b: #cbd2d8;
+    --cell-border: #a9abae;
+    --cell-line: #c8c7cc;
+    --detail: #385487;
+    --label: #000;
+    --group-header: #4c566c;
+    --font: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--label);
+    /* The grey linen that sat behind folders and Notification Center. */
+    background-color: var(--linen);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 7px);
+  }
+  a { color: inherit; }
+  /* One language at a time; the hidden one must win over component display rules. */
+  html:not(.zh) [data-lang="zh"], html.zh [data-lang="en"] { display: none !important; }
+
+  /* Navigation bar */
+  .navbar {
+    position: sticky; top: 0; z-index: 10;
+    height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(#b2bfd0 0%, #8a9db6 50%, #8296b0 50%, #6d84a2 100%);
+    border-top: 1px solid #cdd5df;
+    border-bottom: 1px solid #2d3642;
+    box-shadow: 0 1px 3px rgba(0,0,0,.45);
+  }
+  .navbar h1 {
+    margin: 0; font-size: 20px; font-weight: bold; color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.45);
+  }
+  .bar-button {
+    position: absolute; top: 7px; height: 30px; padding: 0 10px;
+    font: bold 12px/28px var(--font); color: #fff; text-decoration: none;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.5);
+    border: 1px solid #2f3b4c; border-radius: 5px;
+    background: linear-gradient(#8ea1bb 0%, #5d7aa0 50%, #4a6a94 50%, #4d6c97 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 rgba(255,255,255,.25);
+    cursor: pointer;
+  }
+  .bar-button:active { background: linear-gradient(#5d7190, #3a557c); }
+  .bar-button.left { left: 8px; }
+  .bar-button.right { right: 8px; }
+
+  /* Hero on linen */
+  .hero {
+    max-width: 980px; margin: 0 auto; padding: 44px 20px 52px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center;
+  }
+  .hero h2 {
+    margin: 0 0 14px; font-size: 44px; line-height: 1.08; font-weight: bold; color: #fff;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 2px 4px rgba(0,0,0,.4);
+    letter-spacing: -.5px;
+  }
+  .hero p {
+    margin: 0 0 26px; font-size: 18px; line-height: 1.5; color: #d9dde4;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.7); max-width: 34em;
+  }
+  .hero .experiment-note { margin-bottom: 18px; font-size: 14px; }
+  .hero .experiment-note strong { color: #fff; }
+  .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 480px; }
+  .download {
+    padding: 14px; border: 1px solid #6a7483; border-radius: 12px;
+    background: rgba(16, 21, 30, .56); color: #f0f3f9;
+  }
+  .download h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.25; }
+  .download .requirements { display: block; min-height: 3.9em; margin-bottom: 8px; font-size: 13px; line-height: 1.3; color: #d5dce7; }
+  .download .glossy {
+    display: flex; align-items: center; justify-content: center; height: auto; min-height: 46px;
+    padding: 4px 8px; font-size: 15px; line-height: 1.2; text-align: center;
+  }
+  .download .steps { display: block; margin-top: 10px; font-size: 13px; color: #e2e8f2; }
+  @media (max-width: 365px) { .downloads { grid-template-columns: 1fr; } }
+  .glossy {
+    display: inline-block; padding: 0 22px; height: 46px;
+    font: bold 18px/44px var(--font); color: #fff; text-decoration: none;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.5);
+    border: 1px solid #1c2a44; border-radius: 10px;
+    background: linear-gradient(#7fa1e0 0%, #4a79d6 50%, #2f63cf 50%, #3d73dc 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 1px 3px rgba(0,0,0,.6);
+  }
+  .glossy:active { filter: brightness(.82); }
+  .hero .latest { margin: 14px 0 0; font-size: 13px; color: #c3cad6; }
+  .hero-links {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    margin-top: 14px; font-size: 13px; color: #e0e4ec; text-shadow: 0 -1px 0 rgba(0,0,0,.6);
+  }
+  .star-link {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 13px;
+    border: 1px solid #858d9a; border-radius: 9px; background: linear-gradient(#475160, #252c36);
+    color: white; font-size: 14px; font-weight: bold; text-decoration: none;
+  }
+  .star-link:active { background: #252c36; }
+  .star-icon { font-size: 17px; color: #ffda82; }
+  .download[id], .group-header[id], .demo-card[id] { scroll-margin-top: 58px; }
+
+  /* A period handset drawn in CSS around a real frame from the guest */
+  .phone {
+    width: 268px; max-width: 100%; margin-inline: auto; padding: 62px 14px 70px; position: relative;
+    border-radius: 44px;
+    background: linear-gradient(#1b1b1d, #0a0a0b);
+    border: 3px solid #9ea3aa;
+    box-shadow: inset 0 0 0 2px #2a2b2e, 0 1px 0 rgba(255,255,255,.25), 0 18px 40px rgba(0,0,0,.6);
+  }
+  .phone::before {  /* earpiece */
+    content: ""; position: absolute; top: 30px; left: 50%; width: 50px; height: 7px; margin-left: -25px;
+    border-radius: 4px; background: #2b2c30; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.12);
+  }
+  .home {
+    position: absolute; bottom: 12px; left: 50%; width: 46px; height: 46px; margin-left: -23px;
+    border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: radial-gradient(circle at 50% 30%, #2c2d31, #0c0c0d 70%);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 1px 0 rgba(255,255,255,.1);
+  }
+  .home::after {
+    content: ""; position: absolute; inset: 15px; border: 2px solid #6c6f76; border-radius: 4px;
+  }
+  .screen {
+    display: block; width: 100%; aspect-ratio: 2 / 3; background: #000; overflow: hidden; position: relative;
+  }
+  .screen img {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s;
+    image-rendering: auto;
+  }
+  .screen img.on { opacity: 1; }
+  .caption {
+    margin: 14px auto 0; text-align: center; font-size: 13px; color: #c3c8d1;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.7); max-width: 268px; min-height: 2.6em;
+  }
+
+  /* Grouped table view */
+  .table {
+    background: repeating-linear-gradient(90deg, var(--stripe-a) 0 5px, var(--stripe-b) 5px 7px);
+    border-top: 1px solid #1f2227; box-shadow: inset 0 3px 6px -2px rgba(0,0,0,.45);
+    padding: 26px 0 40px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+  .group-header {
+    margin: 22px 9px 8px; font-size: 17px; font-weight: bold; color: var(--group-header);
+    text-shadow: 0 1px 0 #fff;
+  }
+  .group {
+    margin: 0; padding: 0; list-style: none; background: #f7f7f7;
+    border: 1px solid var(--cell-border); border-radius: 10px;
+    box-shadow: 0 1px 0 #fff;
+    overflow: hidden;
+  }
+  .cell {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 12px;
+    border-top: 1px solid var(--cell-line);
+  }
+  .cell:first-child { border-top: 0; }
+  .cell .text { flex: 1; min-width: 0; }
+  .cell .title { font-size: 17px; font-weight: bold; }
+  .cell .sub { margin-top: 2px; font-size: 14px; line-height: 1.4; color: #6d6d72; }
+  .cell .sub a, .group-footer a { color: var(--detail); }
+  .cell .value { font-size: 16px; color: var(--detail); white-space: nowrap; text-align: right; }
+  .group-footer {
+    margin: 8px 12px 0; font-size: 14px; line-height: 1.45; color: var(--group-header);
+    text-shadow: 0 1px 0 #fff; text-align: center;
+  }
+  .guide-copy { padding: 12px 14px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+  .guide-copy p, .guide-copy ol { margin: 0; }
+  .guide-copy ol { padding-inline-start: 1.4em; }
+  .guide-copy li + li, .guide-copy ol ~ p { margin-top: 8px; }
+  .guide-copy a { color: var(--detail); }
+  .icon {
+    flex: none; width: 29px; height: 29px; border-radius: 6px; position: relative;
+    display: grid; place-items: center; font-size: 15px; color: #fff; font-weight: bold;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.6);
+    text-shadow: 0 -1px 0 rgba(0,0,0,.4);
+  }
+  .icon::after {  /* the gloss arc */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 52%;
+    border-radius: 6px 6px 60% 60% / 6px 6px 30% 30%;
+    background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12));
+  }
+  .i-blue { background: linear-gradient(#5b9bf0, #1f5fc4); }
+  .i-green { background: linear-gradient(#73d15d, #2e9a2c); }
+  .i-orange { background: linear-gradient(#ffb44a, #f07a12); }
+  .i-grey { background: linear-gradient(#a3a9b3, #5f6672); }
+  .i-purple { background: linear-gradient(#9a7be0, #5a37b3); }
+  .i-red { background: linear-gradient(#f0695e, #c2261c); }
+  .i-teal { background: linear-gradient(#5fd0d8, #1b8f9c); }
+
+  /* The ON / OFF switch */
+  .switch {
+    flex: none; width: 77px; height: 27px; border-radius: 14px; position: relative; overflow: hidden;
+    border: 1px solid #5f6368; font: bold 15px/25px var(--font);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.35);
+  }
+  .switch.on { background: linear-gradient(#1f5fd0, #5fa0f5); color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
+  .switch.off { background: linear-gradient(#d0d0d0, #f6f6f6); color: #7b7b7b; }
+  .switch span { position: absolute; top: 0; }
+  .switch.on span { left: 13px; }
+  .switch.off span { right: 9px; }
+  .switch::after {
+    content: ""; position: absolute; top: -1px; width: 27px; height: 27px; border-radius: 50%;
+    border: 1px solid #7c7f85; background: linear-gradient(#d6d6d6, #fff);
+    box-shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  .switch.on::after { right: -1px; }
+  .switch.off::after { left: -1px; }
+  .badge {
+    flex: none; min-width: 24px; padding: 0 8px; height: 22px; border-radius: 11px;
+    font: bold 13px/20px var(--font); color: #fff; text-align: center;
+    border: 1px solid rgba(0,0,0,.35);
+    background: linear-gradient(#b9bec8, #7f8795); text-shadow: 0 -1px 0 rgba(0,0,0,.35);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4);
+  }
+
+  .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 620px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
+  .demo-card { display: flex; flex-direction: column; }
+  .demo-title { margin: 0; padding: 12px 14px; font-size: 17px; }
+  .demo-title span { margin-left: 5px; color: #515867; font-size: 14px; font-weight: normal; }
+  .demo-media { padding: 12px; background: #1b1c1f; }
+  .demo-preview, .demo-media iframe {
+    position: relative; display: block; width: 100%; max-width: 272px; aspect-ratio: 9 / 16;
+    margin: 0 auto; overflow: hidden; border: 0; border-radius: 8px; background: #000;
+  }
+  .demo-preview { text-decoration: none; }
+  .demo-preview:focus-visible { outline: 3px solid #8ab1ff; outline-offset: 3px; }
+  .demo-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .demo-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,.44); border-radius: 8px;
+    background: rgba(13,18,29,.91); color: #fff;
+    font-size: 14px; font-weight: bold; white-space: nowrap;
+  }
+  .demo-preview:hover .demo-play { background: #253755; }
+  .demo-details { display: flex; flex-direction: column; flex: 1; padding: 10px 14px 2px; }
+  .demo-details p { margin: 0; color: #515867; font-size: 14px; line-height: 1.45; }
+  .demo-details a {
+    display: inline-flex; align-items: center; align-self: start; min-height: 44px;
+    margin-top: auto; color: var(--detail); font-size: 14px;
+  }
+
+  .architecture { margin: 0 0 12px; }
+  .architecture a, .architecture img { display: block; }
+  .architecture img { width: 100%; height: auto; }
+  .architecture a { text-decoration: none; }
+  .architecture .group-footer { display: block; text-decoration: underline; }
+
+  /* Figures */
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .figure { padding: 14px 8px; text-align: center; border-left: 1px solid var(--cell-line); }
+  .figure:first-child { border-left: 0; }
+  .figure b { display: block; font-size: 26px; color: var(--detail); letter-spacing: -.5px; }
+  .figure span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; color: #6d6d72; }
+
+  /* A yellow legal pad for the commands */
+  .pad {
+    margin-top: 6px; border: 1px solid #8d7a3d; border-radius: 4px; overflow: hidden;
+    background: #fdf6a6 repeating-linear-gradient(transparent 0 27px, #d9cf79 27px 28px);
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .pad-top {
+    height: 30px; background: linear-gradient(#8a5a35, #5c3a1f);
+    border-bottom: 1px solid #3c2412; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    font: bold 15px/28px var(--font); color: #f1e3c8; text-align: center; text-shadow: 0 -1px 0 rgba(0,0,0,.6);
+  }
+  .pad pre {
+    margin: 0; padding: 0 16px 0 44px; position: relative; overflow-x: auto;
+    font: 15px/28px "Marker Felt", "Noteworthy", "Comic Sans MS", cursive; color: #3a2f1a;
+  }
+  .pad pre::before {
+    content: ""; position: absolute; left: 32px; top: 0; bottom: 0; width: 3px;
+    border-left: 1px solid #d88; border-right: 1px solid #d88;
+  }
+  .pad .note { color: #8a7a3e; }
+
+  footer {
+    padding: 30px 20px 46px; text-align: center; font-size: 13px; line-height: 1.6; color: #a4aab5;
+    text-shadow: 0 -1px 0 rgba(0,0,0,.6); border-top: 1px solid #1f2227;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  footer p { max-width: 46em; margin: 0 auto 8px; }
+  footer a { color: #d0d5dd; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; text-align: center; }
+    .hero h2 { font-size: 34px; }
+    .hero p { margin-left: auto; margin-right: auto; }
+    .downloads { margin-inline: auto; }
+    .hero-links { justify-content: center; }
+    .figures { grid-template-columns: repeat(2, 1fr); }
+    .figure:nth-child(3) { border-left: 0; }
+    .figure:nth-child(n+3) { border-top: 1px solid var(--cell-line); }
+    .cell .value { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) { .screen img { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <a class="bar-button left" href="https://github.com/atomsprout/portquarry">GitHub</a>
+  <h1>PortQuarry</h1>
+  <button class="bar-button right" id="language" type="button" aria-label="Switch to Simplified Chinese">简体中文</button>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>
+      <span data-lang="en">The original iOS 6 on iPhone and Android.</span>
+      <span data-lang="zh">在 iPhone 和 Android 上运行原版 iOS 6。</span>
+    </h2>
+    <p data-lang="en">Slide to unlock, open the original Settings and Photos, and play games from the iOS 6 years.</p>
+    <p data-lang="zh">滑动解锁，打开原版「设置」和「照片」，再玩 iOS 6 年代的老游戏。</p>
+    <p class="experiment-note" data-lang="en"><strong>PortQuarry is an experimental project.</strong> It runs iOS 6 and can open some of its original apps. Performance and app compatibility are still limited.</p>
+    <p class="experiment-note" data-lang="zh"><strong>PortQuarry 是一个实验项目。</strong> 目前已能运行 iOS 6，并打开部分原版 App。操作可能卡顿，应用兼容性也有限。</p>
+    <div class="downloads">
+      <div class="download" id="download-ios">
+        <h3>iPhone <span data-lang="en">and</span><span data-lang="zh">和</span> iPad</h3>
+        <span class="requirements" data-lang="en">iOS or iPadOS 16+<br>Sign and sideload<br>Optional JIT</span>
+        <span class="requirements" data-lang="zh">iOS 或 iPadOS 16+<br>签名后侧载<br>JIT 可选</span>
+        <a class="glossy" href="https://github.com/atomsprout/portquarry/releases">
+          <span data-lang="en">Get IPA</span><span data-lang="zh">获取 IPA</span></a>
+        <a class="steps" href="#install-ios"><span data-lang="en">iOS setup</span><span data-lang="zh">iOS 安装步骤</span></a>
+      </div>
+      <div class="download" id="download-android">
+        <h3>Android</h3>
+        <span class="requirements" data-lang="en">Android 7+ · arm64<br>JIT on by default</span>
+        <span class="requirements" data-lang="zh">Android 7+ · arm64<br>默认启用 JIT</span>
+        <a class="glossy" href="https://github.com/atomsprout/portquarry/releases">
+          <span data-lang="en">Get APK</span><span data-lang="zh">获取 APK</span></a>
+        <a class="steps" href="#install-android"><span data-lang="en">Android setup</span><span data-lang="zh">Android 安装步骤</span></a>
+      </div>
+    </div>
+    <p class="latest"><span data-lang="en">Latest version</span><span data-lang="zh">最新版本</span> <!--version-->0.6.2<!--/version--> · <!--date-->2026-12-12<!--/date--></p>
+    <div class="hero-links">
+      <a class="star-link" href="https://github.com/atomsprout/portquarry"><span class="star-icon" aria-hidden="true">★</span><span data-lang="en">Star on GitHub</span><span data-lang="zh">去 GitHub 点 Star</span></a>
+      <a href="#jit"><span data-lang="en">Enable JIT</span><span data-lang="zh">如何开启 JIT</span></a>
+      <a href="#android-demo"><span data-lang="en">Watch the Android demo</span><span data-lang="zh">观看安卓演示</span></a>
+      <a href="https://github.com/atomsprout/portquarry/releases"><span data-lang="en">Release notes and checksums</span><span data-lang="zh">发布说明与校验值</span></a>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone">
+      <div class="screen" id="screen" aria-live="polite">
+        <img src="assets/home.webp" class="on" alt="Original iOS 6 Home screen"
+             data-en="The original Home screen, on an iPhone 14" data-zh="原版主屏，运行在 iPhone 14 上">
+        <img data-src="assets/lock.webp" alt="Original iOS 6 lock screen"
+             data-en="Slide to unlock" data-zh="滑动来解锁">
+        <img data-src="assets/settings.webp" alt="Original iOS 6 Settings"
+             data-en="Settings, opened from its icon" data-zh="从图标打开的「设置」">
+        <img data-src="assets/general.webp" alt="Settings, General page"
+             data-en="General, reached by a touch" data-zh="触摸进入「通用」">
+        <img data-src="assets/photos.webp" alt="Original iOS 6 Photos"
+             data-en="Photos, with its own library service" data-zh="「照片」，由原版图库服务支持">
+        <img data-src="assets/home-games.webp" alt="Second Home page with an imported game"
+             data-en="An imported game on the second page" data-zh="导入的游戏在第二页">
+        <img data-src="assets/flappy-menu.webp" alt="Flappy Bird title screen"
+             data-en="Flappy Bird 1.2 at 60 frames a second" data-zh="Flappy Bird 1.2，每秒 60 帧">
+        <img data-src="assets/flappy-ready.webp" alt="Flappy Bird, Get Ready"
+             data-en="Get Ready" data-zh="Get Ready">
+        <img data-src="assets/flappy-over.webp" alt="Flappy Bird, Game Over"
+             data-en="Game Over, as expected" data-zh="不出所料，Game Over">
+      </div>
+      <button class="home" id="home" type="button" aria-label="Next screen"></button>
+    </div>
+    <div class="caption" id="caption"></div>
+  </div>
+</section>
+
+<main class="table">
+  <div class="wrap">
+
+    <div class="group-header" id="demos"><span data-lang="en">Watch it run</span><span data-lang="zh">看它运行</span></div>
+    <div class="demo-grid">
+      <article class="group demo-card">
+        <h3 class="demo-title">iOS <span>iPhone 17 Pro</span></h3>
+        <div class="demo-media">
+          <a class="demo-preview" href="https://youtube.com/shorts/G2QIQL0eIkU"
+             data-video="G2QIQL0eIkU" data-title="PortQuarry on an iPhone 17 Pro">
+            <img src="assets/demo-ios.webp" width="540" height="960" loading="lazy" decoding="async" alt="">
+            <span class="demo-play"><span aria-hidden="true">▶</span><span data-lang="en">Play iOS demo</span><span data-lang="zh">播放 iOS 演示</span></span>
+          </a>
+        </div>
+        <div class="demo-details">
+          <p data-lang="en">Firmware setup, the original lock screen, Notes, Settings, Calculator, and BuzzBee. The download is shown at 8× speed.</p>
+          <p data-lang="zh">固件安装、原版锁屏、备忘录、设置、计算器和 BuzzBee。固件下载以 8 倍速播放。</p>
+          <a href="https://youtube.com/shorts/G2QIQL0eIkU"><span data-lang="en">Watch iOS demo on YouTube</span><span data-lang="zh">在 YouTube 上观看 iOS 演示</span></a>
+        </div>
+      </article>
+      <article class="group demo-card" id="android-demo">
+        <h3 class="demo-title">Android <span>Pixel 6</span></h3>
+        <div class="demo-media">
+          <a class="demo-preview" href="https://www.youtube.com/shorts/O1Oxu7FRfY8"
+             data-video="O1Oxu7FRfY8" data-title="PortQuarry on a Pixel 6">
+            <img src="assets/demo-android.webp" width="540" height="960" loading="lazy" decoding="async" alt="">
+            <span class="demo-play"><span aria-hidden="true">▶</span><span data-lang="en">Play Android demo</span><span data-lang="zh">播放安卓演示</span></span>
+          </a>
+        </div>
+        <div class="demo-details">
+          <p data-lang="en">First launch, unlocking, Notes, Settings, and BuzzBee on a Pixel 6.</p>
+          <p data-lang="zh">Pixel 6 上的首次启动、滑动解锁、备忘录、设置和 BuzzBee。</p>
+          <a href="https://www.youtube.com/shorts/O1Oxu7FRfY8"><span data-lang="en">Watch Android demo on YouTube</span><span data-lang="zh">在 YouTube 上观看安卓演示</span></a>
+        </div>
+      </article>
+    </div>
+
+    <div class="group-header"><span data-lang="en">Settings benchmarks · 0.2.5</span><span data-lang="zh">「设置」性能实测 · 0.2.5</span></div>
+    <div class="group figures">
+      <div class="figure"><b>2.03 s</b>
+        <span data-lang="en">iPhone 14 · Settings first frame</span><span data-lang="zh">iPhone 14 ·「设置」首帧</span></div>
+      <div class="figure"><b>4.70 s</b>
+        <span data-lang="en">Pixel 6 · Settings first frame</span><span data-lang="zh">Pixel 6 ·「设置」首帧</span></div>
+      <div class="figure"><b>4.36 s</b>
+        <span data-lang="en">iPhone 14 · Home screen to General</span><span data-lang="zh">iPhone 14 · 从主屏进入「通用」</span></div>
+      <div class="figure"><b>8.94 s</b>
+        <span data-lang="en">Pixel 6 · Home screen to General</span><span data-lang="zh">Pixel 6 · 从主屏进入「通用」</span></div>
+    </div>
+    <div class="group-footer" data-lang="en">Measured in November 2026 on physical devices with iPhone 4 firmware build 10A403. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#portquarry-025">Benchmark method and version comparison</a></div>
+    <div class="group-footer" data-lang="zh">2026 年 11 月在真机上测得，使用 iPhone 4 固件 10A403。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#portquarry-025">计时方法与版本对比</a></div>
+
+    <div class="group-header"><span data-lang="en">What runs</span><span data-lang="zh">能运行什么</span></div>
+    <ul class="group">
+      <li class="cell"><div class="icon i-grey">⚙</div>
+        <div class="text"><div class="title"><span data-lang="en">Settings</span><span data-lang="zh">设置</span></div>
+          <div class="sub" data-lang="en">Opens from the Home screen and responds to touch on iPhone 14 and Pixel 6.</div>
+          <div class="sub" data-lang="zh">在 iPhone 14 和 Pixel 6 上都可从主屏打开并响应触摸。</div></div>
+        <div class="switch on"><span>ON</span></div></li>
+      <li class="cell"><div class="icon i-orange">✿</div>
+        <div class="text"><div class="title"><span data-lang="en">Photos</span><span data-lang="zh">照片</span></div>
+          <div class="sub" data-lang="en">The original library daemon builds its database; albums can be created and reopened.</div>
+          <div class="sub" data-lang="zh">原版图库守护进程建立数据库，可以新建并重新打开相簿。</div></div>
+        <div class="switch on"><span>ON</span></div></li>
+      <li class="cell"><div class="icon i-green">▶</div>
+        <div class="text"><div class="title"><span data-lang="en">Classic iOS games</span><span data-lang="zh">经典 iOS 游戏</span></div>
+          <div class="sub" data-lang="en">We opened 100 games one by one on a Mac without playing them: after a minute 64 were running and 31 were waiting on a menu or a notice. Eleven, including Flappy Bird and Fruit Ninja: Puss in Boots, were played on iPhone 14 and Pixel 6. Bring your own unencrypted IPA. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/games.md">See the 100 games</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#gameplay-checks-for-portquarry-050">Games played on phones</a></div>
+          <div class="sub" data-lang="zh">我们在 Mac 上逐个打开了 100 款游戏（没有实际游玩）：一分钟后 64 款在运行，31 款停在菜单或提示上。Flappy Bird、《水果忍者：穿靴子的猫》等 11 款已在 iPhone 14 和 Pixel 6 上实际玩过。游戏需自行提供未加密的 IPA。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/games.md">查看 100 款游戏清单</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#gameplay-checks-for-portquarry-050">真机玩过的游戏</a></div></div>
+        <div class="switch on"><span>ON</span></div></li>
+      <li class="cell"><div class="icon i-orange">✺</div>
+        <div class="text"><div class="title">BuzzBee</div>
+          <div class="sub" data-lang="en">An original iOS 6 game that comes with the app, built from source in this project. 60 frames a second on an iPhone 14 and an iPhone 17 Pro.</div>
+          <div class="sub" data-lang="zh">随应用附带的原创 iOS 6 游戏，由本项目从源码构建。在 iPhone 14 和 iPhone 17 Pro 上每秒 60 帧。</div></div>
+        <div class="switch on"><span>ON</span></div></li>
+      <li class="cell"><div class="icon i-blue">✦</div>
+        <div class="text"><div class="title">Safari</div>
+          <div class="sub" data-lang="en">Loaded example.com on iPhone 14 and Pixel 6. The iOS 6 browser can run into problems with modern sites.</div>
+          <div class="sub" data-lang="zh">已在 iPhone 14 和 Pixel 6 上打开 example.com。iOS 6 的浏览器对现代网页兼容有限。</div></div>
+        <div class="badge"><span data-lang="en">Partial</span><span data-lang="zh">部分</span></div></li>
+      <li class="cell"><div class="icon i-grey">⌨</div>
+        <div class="text"><div class="title"><span data-lang="en">The original keyboard</span><span data-lang="zh">原版键盘</span></div>
+          <div class="sub" data-lang="en">Appears in UIKit text fields and types; typed into Settings on an iPhone 14. It slides in like the original, at up to 19 frames a second on that phone.</div>
+          <div class="sub" data-lang="zh">在 UIKit 文本框里出现并可输入；已在 iPhone 14 的「设置」里打字。它像原版一样滑入，在这台手机上最多每秒 19 帧。</div></div>
+        <div class="switch on"><span>ON</span></div></li>
+      <li class="cell"><div class="icon i-purple">▦</div>
+        <div class="text"><div class="title"><span data-lang="en">Home screen</span><span data-lang="zh">主屏</span></div>
+          <div class="sub" data-lang="en">The original lock screen and SpringBoard. Slide to unlock, open apps from their icons, press Home to go back. The stock apps open from their icons, and Camera shows the phone's own camera in its viewfinder.</div>
+          <div class="sub" data-lang="zh">原版锁屏和 SpringBoard。滑动解锁，点图标打开应用，按 Home 返回。系统自带应用可以从图标打开，「相机」的取景器里是手机自己摄像头的画面。</div></div>
+        <div class="switch on"><span>ON</span></div></li>
+    </ul>
+
+    <div class="group-header" id="install-ios"><span data-lang="en">Install on iPhone or iPad</span><span data-lang="zh">装到 iPhone 或 iPad 上</span></div>
+    <ul class="group">
+      <li class="cell"><div class="icon i-blue">1</div>
+        <div class="text"><div class="title"><span data-lang="en">Download the .ipa</span><span data-lang="zh">下载 .ipa</span></div>
+          <div class="sub" data-lang="en">Choose a version in <a href="https://github.com/atomsprout/portquarry/releases">GitHub Releases</a> and download the IPA under Assets. Sign it with your Apple ID. A free account works.</div>
+          <div class="sub" data-lang="zh">在 <a href="https://github.com/atomsprout/portquarry/releases">GitHub Releases</a> 选择版本，从 Assets 下载 IPA，再用自己的 Apple ID 签名。免费账号也可以。</div></div></li>
+      <li class="cell"><div class="icon i-green">2</div>
+        <div class="text"><div class="title"><span data-lang="en">Sideload it</span><span data-lang="zh">侧载安装</span></div>
+          <div class="sub" data-lang="en">Drag it into <a href="https://sideloadly.io">Sideloadly</a> on a Mac or PC, or open it in <a href="https://altstore.io">AltStore</a> or <a href="https://sidestore.io">SideStore</a>. Developers can build and run from Xcode.</div>
+          <div class="sub" data-lang="zh">在 Mac 或 PC 上把它拖进 <a href="https://sideloadly.io">Sideloadly</a>，或者用 <a href="https://altstore.io">AltStore</a>、<a href="https://sidestore.io">SideStore</a> 打开。开发者可以直接用 Xcode 构建运行。</div></div></li>
+      <li class="cell"><div class="icon i-orange">3</div>
+        <div class="text"><div class="title"><span data-lang="en">Allow it to run</span><span data-lang="zh">允许它运行</span></div>
+          <div class="sub" data-lang="en">Turn on Developer Mode under Privacy &amp; Security, then trust your Apple ID under General → VPN &amp; Device Management.</div>
+          <div class="sub" data-lang="zh">在「隐私与安全性」里打开开发者模式，再到「通用 → VPN 与设备管理」里信任你的 Apple ID。</div></div></li>
+      <li class="cell"><div class="icon i-purple">4</div>
+        <div class="text"><div class="title"><span data-lang="en">Download iOS 6 from Apple</span><span data-lang="zh">从 Apple 下载 iOS 6</span></div>
+          <div class="sub" data-lang="en">Open PortQuarry and tap Download iOS 6.0 on the welcome page. The app fetches the iPhone 4 firmware (930 MB) from Apple's own servers, looks up its key, and unpacks it on the phone; about 1 GB stays. Use Wi-Fi, keep 3.2 GB free, and allow wireless data when iOS asks. You can pause and resume. To download the file yourself, tap Copy Link or Safari under the button, save it in Safari or on a computer, then tap Choose File.</div>
+          <div class="sub" data-lang="zh">打开 PortQuarry，在欢迎页点 Download iOS 6.0。应用从 Apple 自己的服务器下载 iPhone 4 的固件（930 MB），查到解密密钥，在手机上解包，完成后约占 1 GB。建议连 Wi-Fi，留出 3.2 GB 空间，系统询问时允许使用无线数据。可以暂停，下次继续。想自己下载，就点按钮下面的 Copy Link 或 Safari，在 Safari 或电脑上下载好，再点 Choose File 选中它。</div></div></li>
+      <li class="cell"><div class="icon i-teal">5</div>
+        <div class="text"><div class="title"><span data-lang="en">Slide to unlock</span><span data-lang="zh">滑动解锁</span></div>
+          <div class="sub" data-lang="en">When unpacking is done, the original lock screen appears. Slide to unlock, tap icons to open apps, and use the round button below the screen as the Home button.</div>
+          <div class="sub" data-lang="zh">解包完成后出现原版锁屏。拖动滑块解锁，点图标打开应用，屏幕下方的圆形按钮就是 Home 键。</div></div></li>
+      <li class="cell"><div class="icon i-orange">6</div>
+        <div class="text"><div class="title"><span data-lang="en">Play BuzzBee</span><span data-lang="zh">玩 BuzzBee</span></div>
+          <div class="sub" data-lang="en">Swipe left to the second Home page and tap the bee; tap the screen to fly through the gaps. Your own decrypted iOS 6 games go under the gear button → Your apps → Add App.</div>
+          <div class="sub" data-lang="zh">在主屏向左滑到第二页，点蜜蜂图标，点屏幕让蜜蜂从空隙里飞过去。自己的未加密 iOS 6 游戏在右上角齿轮 → Your apps → Add App 里添加。</div></div></li>
+    </ul>
+    <div class="group-footer" data-lang="en">A free Apple ID signs for seven days at a time. <a href="https://atomsprout.com/portquarry/altstore.json">AltStore source</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/ios-sideload.md">Full iOS instructions</a> · <a href="#jit">Enable JIT</a></div>
+    <div class="group-footer" data-lang="zh">免费 Apple ID 每次签名有效 7 天。<a href="https://atomsprout.com/portquarry/altstore.json">AltStore 安装源</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/ios-sideload.md">完整 iOS 步骤</a> · <a href="#jit">开启 JIT</a></div>
+
+    <div class="group-header" id="install-android"><span data-lang="en">Install on Android</span><span data-lang="zh">装到 Android 手机上</span></div>
+    <ul class="group">
+      <li class="cell"><div class="icon i-blue">1</div>
+        <div class="text"><div class="title"><span data-lang="en">Open the APK</span><span data-lang="zh">打开 APK 安装</span></div>
+          <div class="sub" data-lang="en">Choose a version in <a href="https://github.com/atomsprout/portquarry/releases">GitHub Releases</a> and download the signed APK under Assets. If prompted, allow the browser or file manager to install it.</div>
+          <div class="sub" data-lang="zh">在 <a href="https://github.com/atomsprout/portquarry/releases">GitHub Releases</a> 选择版本，从 Assets 下载已签名的 APK。若系统提示授权，请允许浏览器或文件管理器安装。</div></div></li>
+      <li class="cell"><div class="icon i-green">2</div>
+        <div class="text"><div class="title"><span data-lang="en">Import iOS 6.0 firmware</span><span data-lang="zh">导入 iOS 6.0 固件</span></div>
+          <div class="sub" data-lang="en">Tap Download iOS 6.0 to get the firmware from Apple. Copy Link and Open in Browser use the same download. To import a file already on your phone, tap Choose File and select the iPhone 4 GSM (10A403) IPSW or a PortQuarry firmware archive.</div>
+          <div class="sub" data-lang="zh">点 Download iOS 6.0 从 Apple 下载固件。也可以点 Copy Link 复制链接，或点 Open in Browser 在浏览器打开。已有文件的话，点 Choose File，选择 iPhone 4 GSM（10A403）的 IPSW 或 PortQuarry 固件归档。</div></div></li>
+      <li class="cell"><div class="icon i-teal">3</div>
+        <div class="text"><div class="title"><span data-lang="en">Slide to unlock</span><span data-lang="zh">滑动解锁</span></div>
+          <div class="sub" data-lang="en">Open apps from the Home screen and use the round button to go back. The gear opens PortQuarry Settings.</div>
+          <div class="sub" data-lang="zh">点主屏图标打开应用，用圆形 Home 键返回。右上角的齿轮打开 PortQuarry 设置。</div></div></li>
+    </ul>
+    <div class="group-footer" data-lang="en"><a href="https://secure-appldnld.apple.com/iOS6/Restore/041-7175.20120919.wvv7Y/iPhone3,1_6.0_10A403_Restore.ipsw">Download the IPSW from Apple</a> · <a href="https://theapplewiki.com/wiki/Keys:Sundance_10A403_%28iPhone3,1%29">Firmware key reference</a></div>
+    <div class="group-footer" data-lang="zh"><a href="https://secure-appldnld.apple.com/iOS6/Restore/041-7175.20120919.wvv7Y/iPhone3,1_6.0_10A403_Restore.ipsw">从 Apple 下载 IPSW</a> · <a href="https://theapplewiki.com/wiki/Keys:Sundance_10A403_%28iPhone3,1%29">固件密钥资料</a></div>
+
+    <section aria-labelledby="jit">
+      <h2 class="group-header" id="jit"><span data-lang="en">JIT on iOS and Android</span><span data-lang="zh">在 iOS 和 Android 上使用 JIT</span></h2>
+      <div class="group guide-copy">
+        <p data-lang="en">JIT compiles frequently used iOS 6 code as it runs, which can shorten loading times and improve frame rates. The official Android arm64 APK enables JIT by default. On iPhone and iPad, JIT is optional, and a normal launch uses the interpreter.</p>
+        <p data-lang="zh">JIT 会在运行时编译频繁执行的 iOS 6 代码，可能缩短加载时间、提高游戏帧率。官方 Android arm64 APK 默认开启 JIT，安装后直接运行即可。iPhone 和 iPad 可以不开 JIT，普通启动会使用解释器。</p>
+      </div>
+
+      <h3 class="group-header"><span data-lang="en">Enable JIT with StikDebug on iOS 26 or later</span><span data-lang="zh">在 iOS 26 及以上用 StikDebug 开启 JIT</span></h3>
+      <div class="group guide-copy">
+        <ol data-lang="en">
+          <li>Install PortQuarry directly with a development signature that includes <code>get-task-allow</code>, and turn on Developer Mode. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/ios-sideload.md">iOS installation guide</a></li>
+          <li>Install StikDebug and pair it with your device. On iOS 27 or later, follow its in-app pairing instructions. On iOS 26, import a pairing file. Connect LocalDevVPN before requesting JIT so StikDebug can reach the local debugging service. <a href="https://github.com/StikDebug/StikDebug#how-to-enable-jit">StikDebug setup</a> · <a href="https://github.com/StikDebug/StikDebug/blob/main/PAIRING.md">Pairing instructions</a> · <a href="https://apps.apple.com/us/app/localdevvpn/id6755608044">LocalDevVPN</a></li>
+          <li>Open PortQuarry from the iPhone or iPad Home Screen. Tap the gear, then <strong>Enable JIT with StikDebug</strong>. When StikDebug asks, tap <strong>Enable and Run Script</strong> for its bundled <code>universal.js</code>.</li>
+          <li>Switch back to the same PortQuarry session and open a game or app. <strong>JIT</strong> appears beside the FPS counter once the app runs compiled code. Repeat the JIT request after a full quit. If the label never appears, export <strong>Share JIT Log…</strong> from PortQuarry’s gear menu. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/interpreter.md#arm64-jit">JIT troubleshooting</a></li>
+        </ol>
+        <ol data-lang="zh">
+          <li>用包含 <code>get-task-allow</code> 调试权限的开发签名独立安装 PortQuarry，并开启系统的「开发者模式」。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/ios-sideload.md">iOS 安装指南</a></li>
+          <li>安装 StikDebug 并与本机配对。iOS 27 及以上可按 StikDebug 的说明在应用内配对，iOS 26 需要导入配对文件。请求 JIT 前先连接 LocalDevVPN，供 StikDebug 访问本机调试服务。<a href="https://github.com/StikDebug/StikDebug#how-to-enable-jit">StikDebug 配置</a> · <a href="https://github.com/StikDebug/StikDebug/blob/main/PAIRING.md">配对指南</a> · <a href="https://apps.apple.com/us/app/localdevvpn/id6755608044">LocalDevVPN</a></li>
+          <li>从 iPhone 或 iPad 的主屏幕打开 PortQuarry。点齿轮，再点 <strong>Enable JIT with StikDebug</strong>。StikDebug 弹出确认时，点 <strong>Enable and Run Script</strong>，运行它自带的 <code>universal.js</code>。</li>
+          <li>直接切回刚才打开的 PortQuarry，进入一个游戏或应用。实际执行到编译后的代码时，帧率旁会显示 <strong>JIT</strong>。完全退出后需要重新开启。如果一直没有显示，可在 PortQuarry 的齿轮菜单点 <strong>Share JIT Log…</strong> 导出日志。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/interpreter.md#arm64-jit">JIT 排查说明</a></li>
+        </ol>
+        <p data-lang="en">On iOS 17.4 through 18, follow StikDebug’s instructions to select PortQuarry from inside StikDebug. For older systems that support debugger-only JIT, you can run a development build on your device from Xcode. We verified that route on iOS 17.3.1. <a href="https://github.com/StikDebug/StikDebug#how-to-enable-jit">StikDebug instructions</a> · <a href="https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices">Run on a device from Xcode</a></p>
+        <p data-lang="zh">iOS 17.4 到 18 可按 StikDebug 的指引，在 StikDebug 里选择 PortQuarry。支持仅用调试器开启 JIT 的较早系统，可以用 Xcode 在真机上运行开发版。我们在 iOS 17.3.1 验证了这种方式。<a href="https://github.com/StikDebug/StikDebug#how-to-enable-jit">StikDebug 使用说明</a> · <a href="https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices">Xcode 真机运行指南</a></p>
+      </div>
+
+      <h3 class="group-header"><span data-lang="en">Three ways to launch on iOS</span><span data-lang="zh">iOS 上的三种启动方式</span></h3>
+      <ul class="group">
+        <li class="cell"><div class="text">
+          <div class="title"><span data-lang="en">Standalone install</span><span data-lang="zh">独立安装</span></div>
+          <div class="sub" data-lang="en">Open PortQuarry from its own Home Screen icon. You can run it without JIT or use the StikDebug steps above on a supported device. Gnoix’s <strong>Sign to Home Screen</strong> also installs a standalone app. JIT still requires development signing with debug permission.</div>
+          <div class="sub" data-lang="zh">点主屏幕上的 PortQuarry 图标直接打开。可以不开 JIT，也可以在支持的设备上按上面的 StikDebug 步骤开启。Gnoix 的 <strong>Sign to Home Screen</strong> 也属于独立安装，开 JIT 仍需要带调试权限的开发签名。</div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">LiveContainer</div>
+          <div class="sub" data-lang="en">Import the IPA and open it from the LiveContainer app list. LiveContainer provides a JIT-less mode and has its own optional JIT setup. PortQuarry’s JIT results below come from a standalone install. <a href="https://livecontainer.github.io/">LiveContainer documentation</a> · <a href="https://github.com/StikDebug/StikDebug/blob/main/SUPPORTED_APPS.md">StikDebug’s LiveContainer notes</a></div>
+          <div class="sub" data-lang="zh">把 IPA 导入 LiveContainer，从它的应用列表打开。LiveContainer 提供无 JIT 模式，也有自己的可选 JIT 设置。下方 PortQuarry 的 iOS JIT 实测使用独立安装。<a href="https://livecontainer.github.io/">LiveContainer 文档</a> · <a href="https://github.com/StikDebug/StikDebug/blob/main/SUPPORTED_APPS.md">StikDebug 的 LiveContainer 说明</a></div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">Gnoix Sandbox Container</div>
+          <div class="sub" data-lang="en">Choose <strong>Sandbox Container</strong> when importing the IPA, then open PortQuarry from Gnoix’s Containers list. Gnoix uses an integrated LiveContainer sandbox in JIT-less mode. PortQuarry compatibility in this mode is still being tested. <a href="https://gnoix.com/">Gnoix website</a></div>
+          <div class="sub" data-lang="zh">导入 IPA 时选择 <strong>Sandbox Container</strong>，然后从 Gnoix 的 Containers 列表启动 PortQuarry。这个模式使用 Gnoix 集成的 LiveContainer 沙盒，以无 JIT 方式运行。PortQuarry 在此模式下的兼容性仍在验证。<a href="https://gnoix.com/">Gnoix 官网</a></div>
+        </div></li>
+      </ul>
+
+      <h3 class="group-header"><span data-lang="en">JIT tested on real devices</span><span data-lang="zh">JIT 真机实测</span></h3>
+      <ul class="group">
+        <li class="cell"><div class="text">
+          <div class="title">iPhone XR · iOS 16.1.1</div>
+          <div class="sub" data-lang="en">Standalone PortQuarry 0.5.10 with JIT enabled through a USB debugger. Using the same Dungeon Hunter 3 save, enabling JIT cut average load time from <strong>106.2 to 48.8 seconds</strong> and raised average gameplay from <strong>37.1 to 58.3 FPS</strong>. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-xr-jit-comparison">Test details</a></div>
+          <div class="sub" data-lang="zh">独立安装 PortQuarry 0.5.10，通过 USB 调试器开启 JIT。用同一份《地牢猎手 3》存档，开启 JIT 后平均加载时间从 <strong>106.2 秒降到 48.8 秒</strong>，实战平均帧率从 <strong>37.1 升到 58.3 FPS</strong>。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-xr-jit-comparison">测试详情</a></div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">iPhone 11 · iOS 26.0.1</div>
+          <div class="sub" data-lang="en">Standalone PortQuarry 0.5.9 with StikDebug 3.2.2, a pairing file generated over USB, LocalDevVPN, and the bundled <code>universal.js</code>. This setup also needed StikDebug’s <strong>Settings → Behavior → Always Run Scripts</strong> option. With the same Dungeon Hunter 3 save, average load time went from <strong>90.1 s to 46.3 s</strong> and average gameplay rose from <strong>36.9 to 59.8 FPS</strong>. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#dungeon-hunter-3-jit-comparison">Test details</a></div>
+          <div class="sub" data-lang="zh">独立安装 PortQuarry 0.5.9，使用 StikDebug 3.2.2，通过 USB 生成配对文件，再连接 LocalDevVPN 并运行内置 <code>universal.js</code>。这台设备上还需要在 StikDebug 打开 <strong>Settings → Behavior → Always Run Scripts</strong>。用同一份《地牢猎手 3》存档，平均加载时间从 <strong>90.1 秒降到 46.3 秒</strong>，实战平均帧率从 <strong>36.9 升到 59.8 FPS</strong>。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#dungeon-hunter-3-jit-comparison">测试详情</a></div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">iPhone 14 · iOS 17.3.1</div>
+          <div class="sub" data-lang="en">Standalone development build launched with Xcode/LLDB attached. In Fruit Ninja: Puss in Boots, average gameplay rose from <strong>25.3 to 60.0 FPS</strong> during the sampled segment. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-14-jit-comparison">Test details</a></div>
+          <div class="sub" data-lang="zh">独立安装开发签名版，通过 Xcode/LLDB 调试启动。《水果忍者：穿靴子的猫》测试片段的实战平均帧率从 <strong>25.3 升到 60.0 FPS</strong>。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-14-jit-comparison">测试详情</a></div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">iPhone 17 Pro · iOS 27.0.1</div>
+          <div class="sub" data-lang="en">Standalone PortQuarry 0.5.9 with on-device StikDebug 3.2.2 pairing, LocalDevVPN, and the bundled <code>universal.js</code>. With the same Dungeon Hunter 3 save, enabling JIT reduced average load time from <strong>56.7 to 35.7 seconds</strong> and raised average gameplay from <strong>58.2 to 60.1 FPS</strong>. The LiveContainer comparison is pending signing setup. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-17-pro-standalone-comparison">Test details</a></div>
+          <div class="sub" data-lang="zh">独立安装 PortQuarry 0.5.9，在 StikDebug 3.2.2 内完成本机配对，连接 LocalDevVPN 并运行内置 <code>universal.js</code>。用同一份《地牢猎手 3》存档，开启 JIT 后平均加载时间从 <strong>56.7 秒降到 35.7 秒</strong>，实战平均帧率从 <strong>58.2 升到 60.1 FPS</strong>。LiveContainer 对照仍需完成签名配置。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#iphone-17-pro-standalone-comparison">测试详情</a></div>
+        </div></li>
+        <li class="cell"><div class="text">
+          <div class="title">Pixel 6 · Android 17</div>
+          <div class="sub" data-lang="en">The official PortQuarry 0.5.9 arm64 APK used JIT automatically. Dungeon Hunter 3 reached the first playable arena in about <strong>47 seconds</strong>. <a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#dungeon-hunter-3-jit-comparison">Test details</a></div>
+          <div class="sub" data-lang="zh">官方 PortQuarry 0.5.9 arm64 APK 自动使用 JIT。《地牢猎手 3》约 <strong>47 秒</strong>进入首个可操作的战斗场景。<a href="https://github.com/atomsprout/portquarry/blob/main/docs/compatibility.md#dungeon-hunter-3-jit-comparison">测试详情</a></div>
+        </div></li>
+      </ul>
+    </section>
+
+    <div class="group-header"><span data-lang="en">Feedback</span><span data-lang="zh">反馈</span></div>
+    <ul class="group">
+      <li class="cell"><div class="icon i-red">!</div>
+        <div class="text"><div class="title"><span data-lang="en">Report a problem</span><span data-lang="zh">报告问题</span></div>
+          <div class="sub" data-lang="en">In the app, the gear button → Report a Problem opens a <a href="https://github.com/atomsprout/portquarry/issues">GitHub issue</a> with your version, device and system already filled in.</div>
+          <div class="sub" data-lang="zh">在应用里点齿轮 → Report a Problem，会打开一个已经填好版本、设备和系统信息的 <a href="https://github.com/atomsprout/portquarry/issues">GitHub issue</a>。</div></div></li>
+      <li class="cell"><div class="icon i-blue">@</div>
+        <div class="text"><div class="title"><span data-lang="en">Talk to us</span><span data-lang="zh">交流</span></div>
+          <div class="sub" data-lang="en">Questions and quick feedback: <a href="https://discord.gg/eGzEaP6TzR">Discord</a> or <a href="https://t.me/atomsprout">Telegram</a>.</div>
+          <div class="sub" data-lang="zh">提问和随手反馈：<a href="https://discord.gg/eGzEaP6TzR">Discord</a> 或 <a href="https://t.me/atomsprout">Telegram</a>。</div></div></li>
+    </ul>
+
+    <div class="group-header" id="architecture"><span data-lang="en">How it works</span><span data-lang="zh">工作方式</span></div>
+    <figure class="architecture">
+      <a href="assets/architecture.svg">
+        <img src="assets/architecture.svg" width="1056" height="300" loading="lazy" decoding="async"
+             alt="PortQuarry architecture showing the iOS and Android hosts, shared Rust core, and original iOS 6 guest">
+        <span class="group-footer"><span data-lang="en">Open full-size diagram</span><span data-lang="zh">查看架构原图</span></span>
+      </a>
+    </figure>
+    <ul class="group">
+      <li class="cell"><div class="icon i-teal">λ</div>
+        <div class="text"><div class="title"><span data-lang="en">Rust ARMv7 CPU core</span><span data-lang="zh">Rust ARMv7 CPU 核心</span></div>
+          <div class="sub" data-lang="en">Both hosts share an ARMv7 interpreter and an arm64 JIT. <a href="#jit">JIT setup and device tests</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/interpreter.md#arm64-jit">CPU documentation</a></div>
+          <div class="sub" data-lang="zh">两端共用 ARMv7 解释器和 arm64 JIT。<a href="#jit">JIT 开启方法和真机实测</a> · <a href="https://github.com/atomsprout/portquarry/blob/main/docs/interpreter.md#arm64-jit">CPU 技术文档</a></div></div></li>
+      <li class="cell"><div class="icon i-red">⌁</div>
+        <div class="text"><div class="title"><span data-lang="en">Darwin compatibility layer</span><span data-lang="zh">Darwin 兼容层</span></div>
+          <div class="sub" data-lang="en">Rust handles the Darwin interfaces used by the original SpringBoard, UIKit, and system apps.</div>
+          <div class="sub" data-lang="zh">Rust 提供原版 SpringBoard、UIKit 和系统应用使用的 Darwin 接口。</div></div></li>
+      <li class="cell"><div class="icon i-blue">≡</div>
+        <div class="text"><div class="title"><span data-lang="en">Checked against a reference</span><span data-lang="zh">与参照实现对拍</span></div>
+          <div class="sub" data-lang="en">In development, the interpreter replayed Unicorn’s blocks and compared every register and byte.</div>
+          <div class="sub" data-lang="zh">开发时曾用解释器重放 Unicorn 的代码块，逐个比较寄存器和内存字节。</div></div></li>
+      <li class="cell"><div class="icon i-grey">◍</div>
+        <div class="text"><div class="title"><span data-lang="en">The firmware stays read-only</span><span data-lang="zh">固件保持只读</span></div>
+          <div class="sub" data-lang="en">Guest writes land in a separate data volume. The app downloads the firmware from Apple; the project does not distribute it.</div>
+          <div class="sub" data-lang="zh">来宾的写入落在单独的数据卷。固件由应用从 Apple 下载，项目不分发固件。</div></div></li>
+    </ul>
+
+    <div class="group-header"><span data-lang="en">Try it</span><span data-lang="zh">试一试</span></div>
+    <div class="pad">
+      <div class="pad-top"><span data-lang="en">Notes</span><span data-lang="zh">备忘录</span></div>
+<pre data-lang="en"><span class="note"># Test the Rust interpreter</span>
+make cpu-test
+
+<span class="note"># Check touch in the original Settings on a Mac</span>
+make rust-settings-touch-smoke \
+  FIRMWARE_ROOT=/path/to/10A403/mount
+
+<span class="note"># Build an unsigned iOS IPA and a test-signed Android APK</span>
+make ios-ipa android-apk
+</pre>
+<pre data-lang="zh"><span class="note"># 测试 Rust 解释器</span>
+make cpu-test
+
+<span class="note"># 在 Mac 上验证原版「设置」的触摸</span>
+make rust-settings-touch-smoke \
+  FIRMWARE_ROOT=/path/to/10A403/mount
+
+<span class="note"># 构建未签名 IPA 和测试签名 APK</span>
+make ios-ipa android-apk
+</pre>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p data-lang="en">PortQuarry is an independent experiment and is not affiliated with Apple. iOS, iPhone and Safari are trademarks of Apple Inc. The firmware is downloaded from Apple by the person running it; apps are supplied by them.</p>
+  <p data-lang="zh">PortQuarry 是独立的实验项目，与 Apple 无关。iOS、iPhone 和 Safari 是 Apple Inc. 的商标。固件由使用者从 Apple 下载，应用由使用者自行提供。</p>
+  <p><a href="https://github.com/atomsprout">AtomSprout</a></p>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var language = document.getElementById('language');
+  var images = Array.prototype.slice.call(document.querySelectorAll('#screen img'));
+  var caption = document.getElementById('caption');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var index = 0;
+  var next = 1;
+  var timer = null;
+  var pending = null;
+  var advancing = false;
+
+  function describe() {
+    caption.textContent = images[index].getAttribute(root.classList.contains('zh') ? 'data-zh' : 'data-en');
+  }
+  function preloadNext() {
+    if (!pending) {
+      var image = images[next];
+      if (!image.hasAttribute('src')) image.src = image.dataset.src;
+      pending = image.decode().then(function () { return true; }, function () { return false; });
+    }
+    return pending;
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (advancing || reducedMotion.matches) return;
+    preloadNext();
+    timer = setTimeout(advance, 3200);
+  }
+  function advance() {
+    if (advancing) return;
+    clearTimeout(timer);
+    advancing = true;
+    preloadNext().then(function (ready) {
+      if (ready) {
+        images[index].classList.remove('on');
+        index = next;
+        images[index].classList.add('on');
+        describe();
+      } else if (images[next].dataset.src) {
+        images[next].removeAttribute('src');
+      }
+      next = (next + 1) % images.length;
+      pending = null;
+      advancing = false;
+      schedule();
+    });
+  }
+  function setLanguage(chinese) {
+    root.classList.toggle('zh', chinese);
+    root.lang = chinese ? 'zh-Hans' : 'en';
+    language.textContent = chinese ? 'English' : '简体中文';
+    language.setAttribute('aria-label', chinese ? '切换至英文' : 'Switch to Simplified Chinese');
+    describe();
+  }
+  document.querySelectorAll('.demo-preview').forEach(function (preview) {
+    preview.addEventListener('click', function (event) {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+
+      var player = document.createElement('iframe');
+      player.title = preview.dataset.title;
+      player.src = 'https://www.youtube-nocookie.com/embed/' + preview.dataset.video + '?autoplay=1&playsinline=1';
+      player.allow = 'autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      player.allowFullscreen = true;
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      preview.replaceWith(player);
+      player.focus();
+    });
+  });
+  language.addEventListener('click', function () { setLanguage(!root.classList.contains('zh')); });
+  document.getElementById('home').addEventListener('click', advance);
+  setLanguage(false);
+  images[0].decode().then(schedule, schedule);
+})();
+</script>
+</body>
+</html>

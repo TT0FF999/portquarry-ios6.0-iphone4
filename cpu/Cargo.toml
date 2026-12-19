@@ -1,0 +1,26 @@
+[package]
+name = "pqcpu"
+version = "0.1.0"
+edition = "2021"
+description = "ARMv7-A user-mode interpreter for PortQuarry"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[features]
+android-jit = ["jit"]
+jit = []
+bitmap-accel = []
+# Counts guest instructions by address for finding code worth a native routine.
+profile = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = 1
+
+[profile.dev]
+opt-level = 1
