@@ -1,4 +1,4 @@
-name: Build and Release iPhone 4 iOS 6.0 .deb
+name: Build and Release Debian Package for iOS 6 iPhone 4
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build-iphone4:
+  build-deb:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -20,8 +20,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y dpkg-dev build-essential python3
 
-      - name: Make Build Script Executable
-        run: chmod +x build_deb.sh
+      - name: Make Scripts Executable
+        run: |
+          chmod +x bin/portquarry
+          chmod +x build_deb.sh
 
       - name: Build Debian Package
         run: |
@@ -30,7 +32,7 @@ jobs:
       - name: Create GitHub Release and Upload Deb
         uses: softprops/action-gh-release@v2
         with:
-          files: portquarry-ios6.0-iphone4_0.6.0-1_iphoneos-arm.deb
+          files: portquarry-ios6.0-iphone4_1.0.0-1_iphoneos-arm.deb
           generate_release_notes: true
           fail_on_files_exist: true
         env:

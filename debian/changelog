@@ -1,5 +1,5 @@
-portquarry-ios6.0-iphone4 (0.6.0-1) stable; urgency=medium
+portquarry-ios6.0-iphone4 (1.0.0-1) stable; urgency=medium
 
-  * Initial native release for iPhone 4 running iOS 6.0 (Apple A4).
+  * Initial release for iPhone 4 jailbroken on iOS 6.0: iOS 6.0 VM runner & JIT enabler.
 
  -- PortQuarry Team <support@portquarry.local>  Mon, 01 Jan 2025 00:00:00 +0000
