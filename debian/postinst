@@ -1,0 +1,9 @@
+#!/bin/bash
+chmod 755 /Applications/PortQuarry.app/PortQuarryLauncher
+chmod 755 /usr/bin/portquarry
+if [ -f /usr/bin/uicache ]; then
+    uicache
+elif [ -f /usr/bin/suicache ]; then
+    suicache
+fi
+exit 0
